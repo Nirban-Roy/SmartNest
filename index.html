@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartNest</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--brand:#4f46e5;--green:#0e9f6e}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;min-height:100vh;background:linear-gradient(160deg,#2563eb,#4f46e5 55%,#7c3aed) fixed}
+#app{max-width:560px;margin:0 auto;padding:0 16px 90px}
+.top{display:flex;align-items:center;gap:10px;padding:14px 0;color:#fff;position:sticky;top:0;z-index:5;background:linear-gradient(160deg,#2563eb,#4f46e5);margin:0 -16px;padding-left:16px;padding-right:16px}
+.top h1{flex:1;font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px;font-weight:800;cursor:pointer}
+.av{background:#fff;color:var(--brand)}
+h2{color:#fff;font-size:17px;margin:22px 4px 10px}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.card h3{margin:0 0 2px;font-size:16px}
+.sub{color:#6b7280;font-size:13px;margin:2px 0}
+.hero{background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.4);border-radius:24px;padding:20px;color:#fff;margin-top:6px}
+.hero .big{font-size:24px;font-weight:800}
+.stats{display:flex;gap:10px;margin-top:14px}.stat{flex:1;background:rgba(255,255,255,.16);border-radius:16px;padding:12px 14px}.stat b{font-size:26px;display:block}.stat span{font-size:12px;opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#fff;border-radius:20px;padding:16px;min-height:118px;display:flex;flex-direction:column;cursor:pointer;border:1px solid #e5e7eb}
+.tile.wide{grid-column:1/-1}.tile .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.tile .tt{margin-top:auto;font-weight:800;font-size:15px}.tile .ts{color:#6b7280;font-size:12px}
+.tile .row{display:flex;justify-content:space-between;align-items:flex-start}
+.badge{background:#dc2626;color:#fff;border-radius:20px;padding:3px 10px;font-weight:800;font-size:14px}
+label{display:block;color:#fff;font-weight:700;font-size:13px;margin:14px 4px 6px}
+.card label{color:#374151}
+input,textarea{width:100%;border:1px solid #d1d5db;border-radius:14px;padding:13px 14px;font-size:16px;background:#fff;font-family:inherit}
+input:focus,textarea:focus{outline:2px solid #a5b4fc}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:var(--green);cursor:pointer;margin-top:16px}
+.btn.sm{padding:11px;margin-top:8px;font-size:14px}.btn.red{background:#dc2626}.btn.white{background:#fff;color:var(--brand)}.btn.out{background:#fff;color:var(--brand);border:1px solid #c7d2fe}.btn.grey{background:#e5e7eb;color:#374151}
+.btn:disabled{opacity:.6}
+.two{display:flex;gap:10px}.two>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:1px solid #d1d5db;border-radius:20px;padding:9px 14px;font-size:14px;cursor:pointer;color:#374151}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle}
+.p-pending{background:#ffedd5;color:#c2410c}.p-approved{background:#dcfce7;color:#15803d}.p-declined{background:#fee2e2;color:#b91c1c}.p-info{background:#e0e7ff;color:#4338ca}.p-warn{background:#fee2e2;color:#b91c1c}.p-open{background:#ffedd5;color:#c2410c}.p-scheduled{background:#dbeafe;color:#1d4ed8}.p-done{background:#dcfce7;color:#15803d}
+.sg{background:#fff;border-radius:14px;margin-top:4px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden}.sg div{padding:11px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;color:#111}.sg small{color:#6b7280}
+.fab{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;border:0;border-radius:30px;padding:15px 26px;font-size:16px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;z-index:6}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 18px;border-radius:14px;z-index:20;max-width:90%;font-weight:600}.toast.err{background:#b91c1c}
+.empty{color:#fff;text-align:center;padding:40px 20px;opacity:.9}
+.login{padding-top:50px;text-align:center;color:#fff}.login .logo{font-size:30px;font-weight:900;letter-spacing:.5px}
+.white{color:#fff}.small{font-size:12.5px;color:rgba(255,255,255,.85)}
+details.card summary{cursor:pointer;font-weight:800;list-style:none}details.card summary::-webkit-details-marker{display:none}
+.lab{padding:10px 0;border-top:1px solid #f3f4f6;cursor:pointer}
+.mo{border-left:4px solid var(--brand)}.mo h3{color:var(--brand)}
+.mrow{padding:6px 0;font-size:14px}
+@media print{body{background:#fff}.top,.fab,.noprint{display:none}.card{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const A = { t: localStorage.getItem('sn_t'), me: null, ms: [], m: null };
+let back = [], F = {}, FF = {}, cur = null;
+
+/* ---------- labels ---------- */
+const TYPES = { educational: ['School / College / Institution', 'Departments, labs and classrooms', 'Department', '🎓'], residential: ['Residential', 'Apartments and societies', 'Flat', '🏢'] };
+const ROLE = { admin: 'Security guard', principal: 'Principal', director: 'Director', head: 'HoD / Assistant HoD', faculty: 'Faculty', student: 'Student', staff: 'Staff', owner: 'Owner', tenant: 'Tenant' };
+const ROLES = { educational: ['principal', 'director', 'head', 'faculty', 'student', 'staff'], residential: ['owner', 'tenant'] };
+const NOUNIT = ['admin', 'principal', 'director'];
+const PURPOSE = { educational: ['Meeting', 'Interview', 'Parent visit', 'Delivery', 'Vendor / Service', 'Other'], residential: ['Guest', 'Delivery', 'Cab', 'Service', 'Other'] };
+const unitWord = () => (A.m && A.m.type === 'residential' ? 'Flat' : 'Department');
+const isG = () => A.m && A.m.role === 'admin';
+const seeAll = () => A.m && (A.m.role === 'admin' || A.m.sees_all || A.m.role === 'principal' || A.m.role === 'director');
+const dt = s => (s ? new Date(s).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const dOnly = s => (s ? new Date(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
+const fmt = v => (v === Math.round(v) ? String(v) : v.toFixed(2));
+const dur = (a, b) => { const m = Math.max(0, Math.round(((b ? new Date(b) : new Date()) - new Date(a)) / 60000)); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm'; };
+
+/* ---------- plumbing ---------- */
+async function api(action, body = {}) {
+  const r = await fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, t: A.t, mid: A.m && A.m.id, ...body }) });
+  const j = await r.json().catch(() => ({ error: 'Cannot reach the server' }));
+  if (j.error) { if (r.status === 401 && A.t) { logout(true); } throw new Error(j.error); }
+  return j;
+}
+function toast(m, err) { const d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+function view(title, html, opts = {}) {
+  cur = { title, html, opts };
+  $('#app').innerHTML = `<div class="top">${opts.nav ? '' : '<button class="ib" onclick="goBack()">←</button>'}<h1>${esc(title)}</h1>${opts.right || ''}</div>${html}${opts.fab || ''}`;
+  window.scrollTo(0, 0);
+}
+function push(fn) { back.push(fn); fn(); }
+function goBack() { back.pop(); const f = back[back.length - 1]; f ? f() : home(); }
+function logout(silent) { localStorage.removeItem('sn_t'); A.t = null; A.me = A.m = null; back = []; if (!silent) toast('Logged out'); loginPage(); }
+const val = id => ($('#f_' + id) ? $('#f_' + id).value : '');
+const confirmBox = msg => confirm(msg);
+
+/* ---------- form helper ---------- */
+function fieldHtml(f) {
+  FF[f.k] = f; if (f.v !== undefined && F[f.k] === undefined) F[f.k] = f.v;
+  const lab = `<label>${esc(f.label)}</label>`;
+  if (f.type === 'chips') return lab + `<div class="chips" id="c_${f.k}">${f.opts.map(o => `<span class="chip ${F[f.k] === o[0] ? 'on' : ''}" onclick="pickChip('${f.k}','${esc(o[0])}')">${esc(o[1])}</span>`).join('')}</div>`;
+  if (f.type === 'suggest') return lab + `<input id="f_${f.k}" autocomplete="off" placeholder="${esc(f.ph || 'Start typing')}" value="${esc(f.text || '')}" oninput="sgType('${f.k}')"><div class="sg" id="sg_${f.k}" style="display:none"></div>`;
+  if (f.type === 'textarea') return lab + `<textarea id="f_${f.k}" rows="3" placeholder="${esc(f.ph || '')}">${esc(f.v || '')}</textarea>`;
+  return lab + `<input id="f_${f.k}" type="${f.type || 'text'}" value="${esc(f.v ?? '')}" placeholder="${esc(f.ph || '')}" ${f.type === 'password' ? 'autocomplete="new-password"' : ''}>`;
+}
+function pickChip(k, v) {
+  F[k] = v; const f = FF[k];
+  $('#c_' + k).innerHTML = f.opts.map(o => `<span class="chip ${F[k] === o[0] ? 'on' : ''}" onclick="pickChip('${k}','${esc(o[0])}')">${esc(o[1])}</span>`).join('');
+  if (f.onPick) f.onPick(v);
+}
+async function sgType(k) {
+  const f = FF[k], t = val(k).trim().toLowerCase(), box = $('#sg_' + k);
+  F[k] = f.async ? undefined : val(k);
+  let list = [];
+  if (f.async) { if (t.length < 2) { box.style.display = 'none'; return; } try { list = await f.async(t); } catch { list = []; } }
+  else list = f.opts.filter(o => o.toLowerCase().includes(t)).slice(0, 8).map(o => ({ v: o, label: o }));
+  box.style.display = list.length ? 'block' : 'none';
+  box.innerHTML = list.map((o, i) => `<div onclick="sgPick('${k}',${i})">${esc(o.label)}${o.sub ? `<br><small>${esc(o.sub)}</small>` : ''}</div>`).join('');
+  f._list = list;
+}
+function sgPick(k, i) {
+  const o = FF[k]._list[i]; F[k] = o.v; $('#f_' + k).value = o.label; $('#sg_' + k).style.display = 'none';
+  if (FF[k].onPick) FF[k].onPick(o);
+}
+function formPage(title, fields, label, submit, opts = {}) {
+  F = {}; FF = {};
+  const body = fields.map(f => fieldHtml(f)).join('') + (opts.extra || '') + `<button class="btn" id="fsub">${label}</button>`;
+  view(title, '<div style="padding-bottom:20px">' + body + '</div>');
+  $('#fsub').onclick = guard(async () => {
+    const d = {}; fields.forEach(f => { d[f.k] = f.type === 'chips' || f.type === 'suggest' ? (f.async ? F[f.k] : (F[f.k] ?? val(f.k))) : val(f.k); });
+    $('#fsub').disabled = true;
+    try { await submit(d); } finally { const b = $('#fsub'); if (b) b.disabled = false; }
+  });
+}
+
+/* ---------- login / sign-up ---------- */
+function loginPage() {
+  $('#app').innerHTML = `<div class="login"><div class="logo">🏠 SmartNest</div><p style="opacity:.9;margin-top:4px">Simple gate and community management</p></div>
+  <label>Username</label><input id="lu" autocapitalize="off" autocorrect="off" placeholder="Enter your username">
+  <label>Password</label><input id="lp" type="password" placeholder="Enter your password">
+  <button class="btn" id="lg">Log in</button>
+  <button class="btn white" onclick="signupPage()">Create account</button>
+  <p class="small" style="text-align:center;margin-top:18px">Forgot your username or password? Please visit the security desk (guard) of your building.</p>`;
+  $('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lg').click(); };
+  $('#lg').onclick = guard(async () => {
+    $('#lg').disabled = true;
+    try { const s = await api('login', { username: $('#lu').value, password: $('#lp').value }); await enter(s); } finally { if ($('#lg')) $('#lg').disabled = false; }
+  });
+}
+async function enter(s) {
+  A.t = s.token; localStorage.setItem('sn_t', s.token); A.me = s.me; A.ms = s.ms; back = [];
+  if (s.me.is_super) { A.m = null; return adminHome(); }
+  const last = Number(localStorage.getItem('sn_m'));
+  A.m = s.ms.find(x => x.id === last) || s.ms[0];
+  home();
+}
+async function signupPage(joining) {
+  const blds = await api('publicBuildings').catch(e => { toast(e.message, true); return []; });
+  F = {}; FF = {}; let type = null, bld = null;
+  const draw = () => {
+    const b = bld, roles = b ? ROLES[b.type] : [];
+    const kinds = Object.entries(TYPES).map(([k, v]) => `<div class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer;border:3px solid ${type === k ? '#0e9f6e' : 'transparent'}" onclick="window._k('${k}')"><span style="font-size:28px">${v[3]}</span><div><h3>${v[0]}</h3><div class="sub">${v[1]}</div></div></div>`).join('');
+    view(joining ? 'Join another building' : 'Create account',
+      `<h2>1. Where do you belong?</h2>${kinds}
+      ${type ? `<h2>2. Your building</h2>${blds.filter(x => x.type === type).length ? '' : '<div class="empty">Nothing is registered here yet.</div>'}<div id="bwrap"></div>` : ''}
+      ${b ? `<h2>3. About you in this building</h2><div id="rwrap"></div><div id="uwrap"></div><div id="pwrap"></div>${joining ? '' : '<h2>4. Your details</h2><div id="dwrap"></div>'}<p class="small">The guard of the building has to approve you before you can use it.</p><button class="btn" id="go">${joining ? 'Send request' : 'Create account'}</button>` : ''}`);
+    if (type) {
+      const list = blds.filter(x => x.type === type);
+      $('#bwrap').innerHTML = fieldHtml({ k: 'bld', label: 'Search your building', type: 'suggest', opts: list.map(x => (x.org && x.org !== x.name ? x.org + ' – ' : '') + x.name), text: b ? ((b.org && b.org !== b.name ? b.org + ' – ' : '') + b.name) : '',
+        onPick: o => { bld = list.find(x => (x.org && x.org !== x.name ? x.org + ' – ' : '') + x.name === o.v); F.role = null; F.unit = undefined; draw(); } });
+    }
+    if (b) {
+      $('#rwrap').innerHTML = fieldHtml({ k: 'role', label: 'Who are you?', type: 'chips', opts: roles.map(r => [r, ROLE[r]]), v: F.role, onPick: () => draw2() });
+      draw2();
+      if (!joining) $('#dwrap').innerHTML = [['name', 'Full name', 'text'], ['phone', 'Mobile number', 'tel'], ['email', 'Email', 'email'], ['username', 'Choose a username', 'text'], ['password', 'Choose a password (6+ characters)', 'password']].map(x => fieldHtml({ k: x[0], label: x[1], type: x[2] })).join('');
+      $('#go').onclick = guard(async () => {
+        const d = { pid: b.id, role: F.role, unit: NOUNIT.includes(F.role) ? '' : (F.unit ?? val('unit')), post: val('post') };
+        if (!joining) ['name', 'phone', 'email', 'username', 'password'].forEach(k => d[k] = val(k));
+        $('#go').disabled = true;
+        try { await api(joining ? 'requestJoin' : 'signup', d); } finally { if ($('#go')) $('#go').disabled = false; }
+        toast(joining ? 'Request sent. The guard will approve it.' : 'Account created. You can log in once the guard of the building approves you.');
+        joining ? (back.pop(), profilePage()) : loginPage();
+      });
+    }
+  };
+  const draw2 = () => {
+    if (!bld) return;
+    $('#uwrap').innerHTML = F.role && !NOUNIT.includes(F.role) ? fieldHtml({ k: 'unit', label: 'Your ' + (bld.type === 'residential' ? 'flat' : 'department'), type: 'suggest', opts: bld.units, text: F.unit || '' }) : '';
+    $('#pwrap').innerHTML = fieldHtml({ k: 'post', label: 'Your post (optional)', ph: 'e.g. Assistant Professor, Owner' });
+  };
+  window._k = k => { type = k; bld = null; F.role = null; draw(); };
+  draw();
+}
+
+/* ---------- home ---------- */
+async function home() {
+  if (A.me && A.me.is_super) return adminHome();
+  back = [home];
+  const h = await api('home').catch(e => { toast(e.message, true); return {}; });
+  const g = isG(), m = A.m;
+  const tiles = [
+    ['👤', '#e0e7ff', g ? 'Visitors' : 'My visitors', g ? 'Gate entries & exits' : 'Who came for me', visitsPage, h.myPending],
+    ['📦', '#cffafe', 'Parcels', 'Received at the gate', parcelsPage, h.parcels],
+    ['🛠️', '#d1fae5', 'Utility service', 'Plumber, electrician…', helpsPage],
+    ['💰', '#dbeafe', 'Accounts', 'Money in & out', () => ledgerPage('money')],
+    ['⚡', '#fef9c3', 'Electricity', 'Common-area usage', () => ledgerPage('electricity')],
+    ['🌿', '#dcfce7', 'Renewable energy', 'Solar & green audit', () => ledgerPage('renewable')],
+  ];
+  if (g) tiles.push(['🏛️', '#e0f2fe', m.type === 'residential' ? 'Flats' : 'Depts & labs', m.type === 'residential' ? 'List of all flats' : 'Departments, rooms, labs', unitsPage]);
+  window._tiles = tiles;
+  const joins = (h.joins || []).map(j => `<div class="card"><h3>${esc(j.name)}</h3><div class="sub">${esc(ROLE[j.role] || j.role)}${j.unit ? ' · ' + esc(j.unit) : ''}${j.post ? ' · ' + esc(j.post) : ''}</div><div class="sub">Phone: ${esc(j.phone)}</div>
+    <div class="two"><button class="btn sm" onclick="joinDecide(${j.id},true)">Approve</button><button class="btn sm red" onclick="joinDecide(${j.id},false)">Decline</button></div></div>`).join('');
+  view(m.pname, `<div class="hero"><div class="big">Hello, ${esc(A.me.name.split(' ')[0])}</div><div style="opacity:.85">${esc(m.pname)} · ${esc(ROLE[m.role])}${m.unit ? ' · ' + esc(m.unit) : ''}</div>
+    ${g ? `<div class="stats"><div class="stat"><b>${h.inside ?? 0}</b><span>Inside now</span></div><div class="stat"><b>${h.myPending ?? 0}</b><span>Awaiting approval</span></div></div><button class="btn white" onclick="newVisit()">＋ New visitor entry</button>` : ''}</div>
+    ${joins ? `<h2>Waiting for your approval (${h.joins.length})</h2>${joins}` : ''}
+    <h2>Everything in one place</h2><div class="grid">${tiles.map((t, i) => `<div class="tile ${tiles.length % 2 && i === tiles.length - 1 ? 'wide' : ''}" onclick="tileGo(${i})"><div class="row"><div class="ic" style="background:${t[1]}">${t[0]}</div>${t[5] ? `<span class="badge">${t[5]}</span>` : ''}</div><div class="tt">${t[2]}</div><div class="ts">${t[3]}</div></div>`).join('')}</div>`,
+    { nav: true, right: `<button class="ib av" onclick="profilePage()">${esc(A.me.name[0].toUpperCase())}</button>` });
+}
+const tileGo = i => push(window._tiles[i][4]);
+const joinDecide = guard(async (id, ok) => { await api('joinDecide', { id, ok }); toast(ok ? 'Approved' : 'Declined'); home(); });
+
+/* ---------- visitors ---------- */
+let vScope = 'inside', vq = '';
+async function visitsPage() {
+  if (!isG()) vScope = 'all';
+  const rows = await api('visits', { scope: vScope, q: vq });
+  const phones = {}; rows.forEach(r => { if (r.phone) phones[r.phone] = (phones[r.phone] || 0) + 1; });
+  const tabs = isG() ? `<div class="chips noprint" style="margin:10px 0"><span class="chip ${vScope === 'inside' ? 'on' : ''}" onclick="vScope='inside';visitsPage()">Inside now</span><span class="chip ${vScope === 'all' ? 'on' : ''}" onclick="vScope='all';visitsPage()">All records</span></div>` : '';
+  const cards = rows.map(r => {
+    const inside = !r.t_out, over = inside && r.status === 'approved' && Date.now() - new Date(r.t_in) > 4 * 3600e3, rep = phones[r.phone] >= 3;
+    const ask = r.my === 'ask' && r.status === 'pending';
+    return `<div class="card"><h3>${esc(r.name)}<span class="pill p-${r.status}">${r.status.toUpperCase()}</span>${over ? '<span class="pill p-warn">OVERSTAY ' + dur(r.t_in) + '</span>' : ''}${rep ? '<span class="pill p-info">REPEAT VISITOR</span>' : ''}${r.my === 'info' ? '<span class="pill p-info">FOR YOUR INFORMATION</span>' : ''}</h3>
+    <div class="sub">${esc(r.purpose)}${r.phone ? ' · ' + esc(r.phone) : ''}</div>
+    <div class="sub">To meet: <b>${esc(r.whom || '—')}</b>${r.unit ? ' (' + esc(r.unit) + ')' : ''}${r.place ? ' · ' + esc(r.place) : ''}</div>
+    <div class="sub">In ${dt(r.t_in)} · ${inside ? 'Inside (' + dur(r.t_in) + ')' : 'Out ' + dt(r.t_out) + ' (' + dur(r.t_in, r.t_out) + ')'}</div>
+    ${r.status !== 'pending' && r.decided_by ? `<div class="sub">${r.status === 'approved' ? 'Approved' : 'Declined'} by ${esc(r.decided_by)}${r.decided_via === 'guard_call' ? ' (confirmed over phone)' : ''}</div>` : ''}
+    ${ask || (isG() && r.status === 'pending') ? `${isG() ? '<div class="sub" style="color:#c2410c">Waiting for a reply. If it takes long, please call the person.</div>' : ''}<div class="two"><button class="btn sm" onclick="visitDecide(${r.id},true)">Approve${isG() ? ' (after call)' : ''}</button><button class="btn sm red" onclick="visitDecide(${r.id},false)">Decline</button></div>` : ''}
+    ${isG() && inside && r.status !== 'pending' ? `<button class="btn sm" onclick="visitExit(${r.id})">Exit now</button>` : ''}</div>`;
+  }).join('');
+  view(isG() ? 'Visitors' : 'My visitors', `${tabs}<input class="noprint" placeholder="Search name, phone, person, purpose" value="${esc(vq)}" onchange="vq=this.value;visitsPage()">
+    <div style="margin-top:12px">${cards || '<div class="empty">No visitors here.</div>'}</div><button class="btn out noprint" onclick="window.print()">Print / Save as PDF</button>`,
+    { fab: isG() ? '<button class="fab" onclick="newVisit()">＋ New entry</button>' : '' });
+}
+const visitDecide = guard(async (id, ok) => { await api('visitDecide', { id, ok }); toast(ok ? 'Approved' : 'Declined'); cur.opts.nav ? home() : visitsPage(); });
+const visitExit = guard(async id => { await api('visitExit', { id }); toast('Exit recorded'); visitsPage(); });
+async function newVisit() {
+  const labs = (await api('units')).filter(u => u.kind === 'lab').map(u => u.name), edu = A.m.type === 'educational';
+  push(() => formPage('New visitor entry', [
+    { k: 'name', label: 'Visitor name' }, { k: 'phone', label: 'Visitor phone', type: 'tel' },
+    { k: 'purpose', label: 'Purpose of visit', type: 'chips', opts: PURPOSE[A.m.type].map(x => [x, x]) },
+    { k: 'whomMid', label: edu ? 'Whom to meet (search by name or department)' : 'Whom to meet (search by name or flat)', type: 'suggest', async: async t => (await api('searchMembers', { q: t })).map(p => ({ v: p.id, label: p.name, sub: (ROLE[p.role] || '') + (p.unit ? ' · ' + p.unit : '') })) },
+    ...(edu ? [{ k: 'place', label: 'Where to (lab / room, optional)', type: 'suggest', opts: labs }] : []),
+  ], 'Register entry & notify', async d => {
+    if (!d.name.trim() || !d.purpose) throw new Error('Visitor name and purpose are required');
+    const r = await api('visitNew', { name: d.name, phone: d.phone, purpose: d.purpose, whomMid: d.whomMid, place: d.place });
+    toast(r.asked ? 'Entry registered. ' + r.asked + ' person(s) asked to approve.' : 'Entry registered. Please call to confirm.'); goBack();
+  }));
+}
+
+/* ---------- parcels ---------- */
+async function parcelsPage() {
+  const rows = await api('parcels');
+  view('Parcels', rows.map(r => `<div class="card"><h3>${esc(r.courier)} · ${esc(r.item)}<span class="pill ${r.collected ? 'p-approved' : 'p-pending'}">${r.collected ? 'COLLECTED' : 'AT GATE'}</span></h3>
+    <div class="sub">For ${esc(r.for_name || '—')}${r.unit ? ' (' + esc(r.unit) + ')' : ''}</div><div class="sub">Received ${dt(r.received)}${r.collected ? ' · Collected ' + dt(r.collected) + ' by ' + esc(r.collected_by) : ''}</div>
+    ${isG() && !r.collected ? `<button class="btn sm" onclick="parcelCollect(${r.id})">Handed over</button>` : ''}</div>`).join('') || '<div class="empty">No parcels.</div>',
+    { fab: isG() ? '<button class="fab" onclick="parcelAdd()">＋ Add parcel</button>' : '' });
+}
+const parcelCollect = guard(async id => { const by = prompt('Who collected it?', ''); if (by === null) return; await api('parcelCollect', { id, by }); parcelsPage(); });
+async function parcelAdd() {
+  const us = (await api('units')).filter(u => u.kind === 'unit').map(u => u.name);
+  push(() => formPage('Add parcel', [{ k: 'courier', label: 'Courier / sender' }, { k: 'item', label: 'Item' },
+    { k: 'whomMid', label: 'For (search a person)', type: 'suggest', async: async t => (await api('searchMembers', { q: t })).map(p => ({ v: p.id, label: p.name, sub: p.unit || '' })) },
+    { k: 'unit', label: unitWord() + ' (if the person is not listed)', type: 'suggest', opts: us }], 'Save and notify', async d => { await api('parcelAdd', d); toast('Parcel saved'); goBack(); }));
+}
+
+/* ---------- utility service ---------- */
+async function helpsPage() {
+  const rows = await api('helps');
+  view(isG() ? 'Service requests' : 'Utility service', rows.map(r => `<div class="card"><h3>${esc(r.category)}<span class="pill p-${r.status}">${r.status.toUpperCase()}</span></h3><div class="sub">${esc(r.details)}</div>
+    <div class="sub">${esc(r.name)}${r.unit ? ' (' + esc(r.unit) + ')' : ''} · ${dt(r.created)}</div>${r.worker ? `<div class="sub">Worker: ${esc(r.worker)}${r.scheduled ? ' · ' + esc(r.scheduled) : ''}</div>` : ''}
+    ${isG() ? `<button class="btn sm out" onclick="helpEdit(${r.id},'${esc(r.status)}','${esc(r.worker || '')}','${esc(r.scheduled || '')}')">Update</button>` : ''}</div>`).join('') || '<div class="empty">No requests yet.</div>',
+    { fab: '<button class="fab" onclick="helpNew()">＋ New request</button>' });
+}
+function helpNew() {
+  push(() => formPage('New request', [{ k: 'category', label: 'What do you need?', type: 'chips', opts: ['Plumber', 'Electrician', 'Carpenter', 'Cleaning', 'Other'].map(x => [x, x]) }, { k: 'details', label: 'Details', type: 'textarea' }],
+    'Send request', async d => { await api('helpAdd', d); toast('Request sent'); goBack(); }));
+}
+function helpEdit(id, status, worker, scheduled) {
+  push(() => formPage('Update request', [{ k: 'status', label: 'Status', type: 'chips', opts: [['open', 'Open'], ['scheduled', 'Scheduled'], ['done', 'Done']], v: status }, { k: 'worker', label: 'Worker name', v: worker }, { k: 'scheduled', label: 'When (date / time)', v: scheduled }],
+    'Save', async d => { await api('helpUpdate', { id, ...d }); goBack(); }));
+}
+
+/* ---------- accounts / electricity / renewable ---------- */
+const BOOKS = { money: ['Accounts', '₹', 'Received', 'Spent'], electricity: ['Electricity (common area)', 'kWh', 'Credited / saved', 'Consumed'], renewable: ['Renewable energy', 'kWh', 'Generated', 'Used / exported'] };
+async function ledgerPage(book) {
+  const [title, u, inL, outL] = BOOKS[book], rows = await api('ledger', { book });
+  let a = 0, b = 0; rows.forEach(r => (r.dir === 'in' ? (a += r.amount) : (b += r.amount)));
+  view(title, `<div class="card"><b>${inL}: ${u} ${fmt(a)}</b><div class="sub">${outL}: ${u} ${fmt(b)} · Net: ${u} ${fmt(a - b)}</div></div>` + rows.map(r => `<div class="card" style="display:flex;justify-content:space-between;gap:8px"><div><h3>${esc(r.purpose)}</h3><div class="sub">${dOnly(r.date)} · ${r.dir === 'in' ? inL : outL} · by ${esc(r.made_by)}</div></div>
+    <div style="text-align:right;font-weight:900;color:${r.dir === 'in' ? '#15803d' : '#b91c1c'}">${r.dir === 'in' ? '+' : '−'}${u} ${fmt(r.amount)}${isG() ? `<br><button class="btn sm grey" style="margin:4px 0 0;padding:6px 10px" onclick="ledgerDel(${r.id},'${book}')">Delete</button>` : ''}</div></div>`).join('') || '<div class="empty">No entries yet.</div>',
+    { fab: isG() ? `<button class="fab" onclick="ledgerAdd('${book}')">＋ Add entry</button>` : '' });
+}
+const ledgerDel = guard(async (id, book) => { if (!confirmBox('Delete this entry?')) return; await api('ledgerDel', { id }); ledgerPage(book); });
+function ledgerAdd(book) {
+  const [title, u, inL, outL] = BOOKS[book];
+  push(() => formPage('Add entry · ' + title, [{ k: 'dir', label: 'Type', type: 'chips', opts: [['in', inL], ['out', outL]], v: book === 'electricity' ? 'out' : 'in' }, { k: 'purpose', label: 'Purpose' }, { k: 'amount', label: 'Amount (' + u + ')', type: 'number' }, { k: 'date', label: 'Date', type: 'date', v: new Date().toISOString().slice(0, 10) }],
+    'Save', async d => { await api('ledgerAdd', { book, ...d }); goBack(); }));
+}
+
+/* ---------- departments / flats and labs (guard) ---------- */
+async function unitsPage() {
+  const us = await api('units'), edu = A.m.type === 'educational', units = us.filter(u => u.kind === 'unit'), labs = us.filter(u => u.kind === 'lab');
+  const cards = units.map(u => edu ? `<details class="card"><summary>🏛️ ${esc(u.name)}<div class="sub" style="font-weight:400">${u.people} people · ${labs.filter(l => l.dept === u.name).length} labs / rooms</div></summary>
+    ${labs.filter(l => l.dept === u.name).map(l => labCard(l)).join('')}
+    <div class="two"><button class="btn sm" onclick="labForm(0,'${esc(u.name)}')">＋ Add lab / room</button><button class="btn sm out" onclick="unitEdit(${u.id},'${esc(u.name)}')">Edit</button></div></details>`
+    : `<div class="card" onclick="unitEdit(${u.id},'${esc(u.name)}')"><h3>🚪 ${esc(u.name)}</h3><div class="sub">${u.people} people</div></div>`).join('');
+  const others = edu ? labs.filter(l => !units.some(u => u.name === l.dept)) : [];
+  view(edu ? 'Departments & labs' : 'Flats', (cards || '<div class="empty">Nothing listed yet. Tap the button below.</div>') + (others.length ? `<details class="card"><summary>Other rooms</summary>${others.map(labCard).join('')}</details>` : ''),
+    { fab: `<button class="fab" onclick="unitAdd()">＋ Add ${edu ? 'department' : 'flats'}</button>` });
+}
+const labCard = l => `<div class="lab" onclick="labForm(${l.id})"><b>🔬 ${esc(l.name)}</b>${l.head_names.length ? `<div class="sub">Also in charge: ${esc(l.head_names.join(', '))}</div>` : ''}${l.hods.length ? `<div class="sub">HoD / Asst HoD (automatic): ${esc(l.hods.join(', '))}</div>` : ''}</div>`;
+function unitAdd() { push(() => formPage('Add ' + unitWord().toLowerCase() + 's', [{ k: 'names', label: 'One or many, separated by commas or new lines', type: 'textarea', ph: A.m.type === 'residential' ? '101, 102, 103' : 'OPD, Library' }], 'Add', async d => { const r = await api('unitAdd', d); toast(r.added + ' added'); goBack(); })); }
+function unitEdit(id, name) {
+  push(() => { formPage('Edit ' + unitWord().toLowerCase(), [{ k: 'name', label: 'Name', v: name }], 'Save', async d => { await api('unitRename', { id, name: d.name }); goBack(); });
+    $('#app').insertAdjacentHTML('beforeend', `<button class="btn red" onclick="unitDel(${id},'${esc(name)}')">Delete</button>`); });
+}
+const unitDel = guard(async (id, name) => { if (!confirmBox('Delete "' + name + '"? Its labs and rooms are deleted too.')) return; await api('unitDel', { id }); goBack(); });
+async function labForm(id, dept) {
+  const us = await api('units'), lab = id ? us.find(u => u.id === id) : null, depts = us.filter(u => u.kind === 'unit').map(u => u.name);
+  let heads = lab ? lab.heads.map((h, i) => [h, lab.head_names[i]]) : [];
+  push(() => {
+    formPage(lab ? 'Edit lab / room' : 'Add lab / room', [{ k: 'name', label: 'Name', v: lab ? lab.name : '' }, { k: 'dept', label: 'Belongs to department', type: 'suggest', opts: depts, text: lab ? lab.dept : dept || '', ph: 'Start typing, or leave empty' },
+      { k: 'who', label: 'Add someone in charge (search the people here)', type: 'suggest', async: async t => (await api('searchMembers', { q: t })).map(p => ({ v: p.aid, label: p.name, sub: p.unit || '' })),
+        onPick: o => { if (!heads.some(h => h[0] === o.v)) heads.push([o.v, o.label]); $('#f_who').value = ''; drawHeads(); } }], 'Save', async d => {
+      await api('labSave', { id, name: d.name, dept: (depts.find(x => x.toLowerCase() === (F.dept || val('dept')).trim().toLowerCase()) || ''), heads: heads.map(h => h[0]) }); goBack();
+    }, { extra: '<div id="hds" style="margin-top:10px"></div>' });
+    if (lab) $('#app').insertAdjacentHTML('beforeend', `<button class="btn red" onclick="labDel(${lab.id})">Delete</button>`);
+    window.drawHeads = () => { $('#hds').innerHTML = `<label>Also in charge (HoD / Asst HoD of the department are automatic)</label><div class="chips">${heads.map((h, i) => `<span class="chip on" onclick="heads_rm(${i})">${esc(h[1])} ✕</span>`).join('') || '<span class="small">Nobody added</span>'}</div>`; };
+    window.heads_rm = i => { heads.splice(i, 1); drawHeads(); }; drawHeads();
+  });
+}
+const labDel = guard(async id => { if (!confirmBox('Delete this lab / room?')) return; await api('unitDel', { id }); goBack(); });
+
+/* ---------- profile ---------- */
+function profilePage() {
+  push(() => {
+    formPage('Profile', [{ k: 'name', label: 'Name', v: A.me.name }, { k: 'designation', label: 'Designation', v: A.me.designation || '' }, { k: 'phone', label: 'Mobile number', type: 'tel', v: A.me.phone || '' }, { k: 'email', label: 'Email', type: 'email', v: A.me.email || '' },
+      { k: 'password', label: 'New password (leave empty to keep the current one)', type: 'password' }], 'Update profile', async d => { await api('profileSave', d); const s = await api('me'); A.me = s.me; toast('Profile updated'); });
+    const bl = A.ms.map(x => `<div class="card" style="cursor:pointer;border:3px solid ${A.m && A.m.id === x.id ? '#0e9f6e' : 'transparent'}" onclick="switchTo(${x.id})"><h3>${esc(x.pname)}</h3><div class="sub">${esc(ROLE[x.role])}${x.unit ? ' · ' + esc(x.unit) : ''}</div></div>`).join('');
+    $('#app').insertAdjacentHTML('beforeend', (A.me.is_super ? '' : `<h2>My buildings</h2>${bl}<button class="btn out" onclick="push(()=>signupPage(true))">Join another building</button>`) + `<button class="btn red" onclick="logout()">Log out</button>`);
+  });
+}
+const switchTo = id => { A.m = A.ms.find(x => x.id === id); localStorage.setItem('sn_m', id); back = []; home(); };
+
+/* ---------- SmartNest admin ---------- */
+async function adminHome() {
+  back = [adminHome];
+  const os = await api('orgs');
+  view('SmartNest Admin', os.map(o => `<div class="card"><h3>🏢 ${esc(o.name)}</h3><div class="sub">${o.props.length} building(s)</div>
+    ${o.props.map(p => `<div class="lab" onclick="push(()=>propPage(${p.id},'${esc(p.name)}','${esc(p.address || '')}'))"><b>${esc(p.name)}</b><div class="sub">${TYPES[p.type][0]} · Guard: ${esc(p.guards || '—')}</div></div>`).join('')}
+    <div class="two"><button class="btn sm" onclick="propNew(${o.id})">＋ Add building</button><button class="btn sm out" onclick="orgEdit(${o.id},'${esc(o.name)}')">Edit</button></div></div>`).join('') || '<div class="empty">No organisations yet.</div>',
+    { nav: true, right: '<button class="ib av" onclick="profilePage()">A</button>', fab: '<button class="fab" onclick="orgEdit(0,\'\')">＋ Add organisation</button>' });
+}
+function orgEdit(id, name) {
+  push(() => { formPage(id ? 'Edit organisation' : 'Add organisation', [{ k: 'name', label: 'Organisation name', v: name }], 'Save', async d => { await api('orgSave', { id, name: d.name }); goBack(); });
+    if (id) $('#app').insertAdjacentHTML('beforeend', `<button class="btn red" onclick="orgDel(${id})">Delete organisation</button>`); });
+}
+const orgDel = guard(async id => { if (!confirmBox('Delete this organisation, ALL its buildings, people and records? This cannot be undone.')) return; await api('orgDel', { id }); back = [adminHome]; adminHome(); });
+function propNew(org_id) {
+  push(() => formPage('Add building', [{ k: 'name', label: 'Building name' }, { k: 'address', label: 'City / address' }, { k: 'type', label: 'Kind of building', type: 'chips', opts: Object.entries(TYPES).map(([k, v]) => [k, v[0]]) }], 'Save', async d => { await api('propSave', { org_id, ...d }); goBack(); }));
+}
+let pTab = 'guards';
+async function propPage(pid, name, address) {
+  const tabs = `<div class="chips" style="margin:10px 0"><span class="chip ${pTab === 'guards' ? 'on' : ''}" onclick="pTab='guards';propPage(${pid},'${esc(name)}','${esc(address)}')">Guards</span><span class="chip ${pTab === 'profile' ? 'on' : ''}" onclick="pTab='profile';propPage(${pid},'${esc(name)}','${esc(address)}')">Building profile</span></div>`;
+  let body = '';
+  if (pTab === 'guards') {
+    const gs = await api('guards', { pid });
+    body = gs.map(g => `<div class="card" onclick="guardForm(${pid},${g.id},'${esc(g.username)}','${esc(g.name)}','${esc(g.phone || '')}')"><h3>🛡️ ${esc(g.name)}</h3><div class="sub">Username: ${esc(g.username)}</div></div>`).join('') + `<button class="btn" onclick="guardForm(${pid},0,'','','')">＋ Add guard</button>
+      <button class="btn out" onclick="propEdit(${pid},'${esc(name)}','${esc(address)}')">Edit building</button><button class="btn red" onclick="propDel(${pid})">Remove building and its records</button>`;
+  } else {
+    const ms = await api('profileMonths', { pid });
+    body = ms.map(x => { const d = new Date(x.ym + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }), e = x.electricity, r = x.renewable, m = x.money;
+      return `<div class="card mo"><h3>${d}</h3><div class="mrow">⚡ <b>Electricity</b><br><span class="sub">${e[0] + e[1] ? `Consumed ${fmt(e[1])} kWh · Credited / saved ${fmt(e[0])} kWh` : 'No entries'}</span></div>
+      <div class="mrow">🌿 <b>Renewable energy</b><br><span class="sub">${r[0] + r[1] ? `Generated ${fmt(r[0])} kWh · Used / exported ${fmt(r[1])} kWh` : 'No entries'}</span></div>
+      <div class="mrow">💰 <b>Accounts</b><br><span class="sub">${m[0] + m[1] ? `Received ₹${fmt(m[0])} · Spent ₹${fmt(m[1])} · Net ₹${fmt(m[0] - m[1])}` : 'No entries'}</span></div>
+      <div class="mrow">🛠️ <b>Repairs (plumber, electrician…)</b><br><span class="sub">${x.helps.length ? x.helps.length + ' requests · ' + x.helps.filter(h => h.status === 'done').length + ' done' : 'No requests'}</span>${x.helps.slice(0, 6).map(h => `<div class="sub">• ${esc(h.category)}: ${esc(h.details || '')} (${esc(h.status)})</div>`).join('')}</div></div>`; }).join('') || '<div class="empty">Nothing has been logged for this building yet.</div>';
+  }
+  view(name, tabs + body);
+}
+function guardForm(pid, id, username, name, phone) {
+  push(() => formPage(id ? 'Edit guard' : 'Add guard', [{ k: 'name', label: 'Name', v: name }, { k: 'username', label: 'Username', v: username }, { k: 'phone', label: 'Phone', type: 'tel', v: phone }, { k: 'password', label: id ? 'New password (leave empty to keep)' : 'Password (6+ characters)', type: 'password' }], 'Save', async d => { await api('guardSave', { pid, id, ...d }); goBack(); }));
+}
+function propEdit(id, name, address) { push(() => formPage('Edit building', [{ k: 'name', label: 'Building name', v: name }, { k: 'address', label: 'City / address', v: address }], 'Save', async d => { await api('propSave', { id, ...d }); back.pop(); back.pop(); adminHome(); })); }
+const propDel = guard(async id => { if (!confirmBox('This permanently deletes the building, ALL its people memberships and ALL its records. This cannot be undone.')) return; await api('propDel', { id }); back = [adminHome]; adminHome(); });
+
+/* ---------- start ---------- */
+window.addEventListener('unhandledrejection', e => { toast(e.reason && e.reason.message || 'Something went wrong', true); });
+(async () => {
+  if (A.t) { try { const s = await api('me'); A.t = s.token; localStorage.setItem('sn_t', s.token); A.me = s.me; A.ms = s.ms; if (s.me.is_super) return adminHome(); A.m = s.ms.find(x => x.id === Number(localStorage.getItem('sn_m'))) || s.ms[0]; if (!A.m) return logout(true); return home(); } catch { /* fall through to login */ } }
+  loginPage();
+})();
+setInterval(() => { if (cur && cur.opts.nav && A.t && !document.hidden && A.m) home(); }, 20000);
+</script>
+</body>
+</html>
