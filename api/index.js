@@ -454,10 +454,7 @@ const H = {
     const ALL = ['mh', 'hm', 'd2'], MD = ['mh', 'd2'];
     const people = [
       ['Arun Kumar Bar', 'HoD, EEE (Principal)', 'head', EEE, ALL, 1], ['Dwaipayan De', 'HoD, Mechanical Engineering', 'head', ME, ALL, 0], ['Rahul Baidya', 'Assistant HoD, Mechanical Engineering', 'head', ME, ALL, 0],
-      ['Prabir Kumar Das', 'HoD, Basic Science & Humanities', 'head', BSH, MD, 0], ['Gunjan Kumar', 'Assistant Professor', 'faculty', ME, MD, 0], ['Rimjhim Majumdar', 'Faculty', 'faculty', ME, ALL, 0],
-      ['Tamonash Jana', 'Associate Professor', 'faculty', ME, MD, 0], ['Biswadeep Basu Malik', 'Faculty', 'faculty', ME, MD, 0], ['Arnab Basu', 'Faculty (Physics)', 'faculty', BSH, MD, 0],
-      ['Ranabir Banik', 'Faculty (Physics)', 'faculty', BSH, MD, 0], ['Madhumita Pal', 'Faculty', 'faculty', EEE, MD, 0], ['Sujay Banerjee', 'Professor', 'faculty', EEE, MD, 0],
-      ['Arghya Majumdar', 'Student', 'student', ME, ['mh', 'hm'], 0], ['Arnab Namata', 'Student', 'student', ME, ['mh', 'hm'], 0],
+      ['Prabir Kumar Das', 'HoD, Basic Science & Humanities', 'head', BSH, MD, 0], ['Gunjan Kumar', 'Assistant Professor', 'faculty', ME, MD, 0],
     ];
     const ids = {};
     for (const [name, desig, role, dept, bs, all] of people) {
@@ -465,9 +462,7 @@ const H = {
       for (const k of bs) await ins('INSERT INTO members(account_id,property_id,role,unit,post,sees_all) VALUES(?,?,?,?,?,?)', [aid, bld[k], role, dept, desig, all]);
     }
     const lab = async (k, n, heads) => q('UPDATE units SET heads=? WHERE property_id=? AND kind=? AND name=?', [JSON.stringify(heads.map(x => ids[x])), bld[k], 'lab', n]);
-    await lab('mh', 'COE Additive Manufacturing', ['Rimjhim Majumdar', 'Tamonash Jana']); await lab('mh', 'COE Climate Change', ['Gunjan Kumar']);
-    await lab('mh', 'CFD Lab', ['Tamonash Jana']); await lab('mh', 'Design Lab', ['Rimjhim Majumdar']); await lab('hm', '3D Printing Lab', ['Rimjhim Majumdar']);
-    await lab('mh', 'Control Systems Lab', ['Madhumita Pal']); await lab('mh', 'Power Systems Lab', ['Sujay Banerjee']);
+    await lab('mh', 'COE Climate Change', ['Gunjan Kumar']);
     return { passwords: out };
   },
 };

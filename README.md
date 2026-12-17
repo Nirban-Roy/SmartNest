@@ -1,10 +1,10 @@
-﻿<div align="center">
+<div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f0c29,100:0e9f6e&height=180&section=header&text=SmartNest%20Community%20Manager&fontColor=ffffff&fontSize=38&fontAlignY=35&desc=Simple%20Gate%20and%20Community%20Management&descAlignY=58" alt="SmartNest Community Manager" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f0c29,100:0e9f6e&height=180&section=header&text=SmartNest&fontColor=ffffff&fontSize=42&fontAlignY=35&desc=Simple%20Gate%20and%20Community%20Management&descAlignY=58" alt="SmartNest" />
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-**[🚀 Live demo](https://smartnest-community-manager.vercel.app/)**
+**[🚀 Live demo](https://smartnest-psi.vercel.app/)**
 
 </div>
 
@@ -47,7 +47,7 @@ To host your own copy, import this repository in Vercel and add the settings `TU
 ## 🗂️ Directory structure
 
 ```text
-SmartNest-Community-Manager/
+SmartNest/
 ├── api/
 │   └── index.js
 └── index.html
