@@ -139,8 +139,7 @@ function loginPage() {
   <label>Username</label><input id="lu" autocapitalize="off" autocorrect="off" placeholder="Enter your username">
   <label>Password</label><input id="lp" type="password" placeholder="Enter your password">
   <button class="btn" id="lg">Log in</button>
-  <button class="btn white" onclick="signupPage()">Create account</button>
-  <p class="small" style="text-align:center;margin-top:18px">Forgot your username or password? Please visit the security desk (guard) of your building.</p>`;
+  <button class="btn white" onclick="signupPage()">Create account</button>`;
   $('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lg').click(); };
   $('#lg').onclick = guard(async () => {
     $('#lg').disabled = true;
@@ -206,18 +205,21 @@ async function home() {
     ['⚡', '#fef9c3', 'Electricity', 'Common-area usage', () => ledgerPage('electricity')],
     ['🌿', '#dcfce7', 'Renewable energy', 'Solar & green audit', () => ledgerPage('renewable')],
   ];
+  if (g) tiles.push(['✅', '#ede9fe', 'Approvals', 'New people waiting', approvalsPage, (h.joins || []).length]);
   if (g) tiles.push(['🏛️', '#e0f2fe', m.type === 'residential' ? 'Flats' : 'Depts & labs', m.type === 'residential' ? 'List of all flats' : 'Departments, rooms, labs', unitsPage]);
   window._tiles = tiles;
-  const joins = (h.joins || []).map(j => `<div class="card"><h3>${esc(j.name)}</h3><div class="sub">${esc(ROLE[j.role] || j.role)}${j.unit ? ' · ' + esc(j.unit) : ''}${j.post ? ' · ' + esc(j.post) : ''}</div><div class="sub">Phone: ${esc(j.phone)}</div>
-    <div class="two"><button class="btn sm" onclick="joinDecide(${j.id},true)">Approve</button><button class="btn sm red" onclick="joinDecide(${j.id},false)">Decline</button></div></div>`).join('');
   view(m.pname, `<div class="hero"><div class="big">Hello, ${esc(A.me.name.split(' ')[0])}</div><div style="opacity:.85">${esc(m.pname)} · ${esc(ROLE[m.role])}${m.unit ? ' · ' + esc(m.unit) : ''}</div>
     ${g ? `<div class="stats"><div class="stat"><b>${h.inside ?? 0}</b><span>Inside now</span></div><div class="stat"><b>${h.myPending ?? 0}</b><span>Awaiting approval</span></div></div><button class="btn white" onclick="newVisit()">＋ New visitor entry</button>` : ''}</div>
-    ${joins ? `<h2>Waiting for your approval (${h.joins.length})</h2>${joins}` : ''}
     <h2>Everything in one place</h2><div class="grid">${tiles.map((t, i) => `<div class="tile ${tiles.length % 2 && i === tiles.length - 1 ? 'wide' : ''}" onclick="tileGo(${i})"><div class="row"><div class="ic" style="background:${t[1]}">${t[0]}</div>${t[5] ? `<span class="badge">${t[5]}</span>` : ''}</div><div class="tt">${t[2]}</div><div class="ts">${t[3]}</div></div>`).join('')}</div>`,
     { nav: true, right: `<button class="ib av" onclick="profilePage()">${esc(A.me.name[0].toUpperCase())}</button>` });
 }
 const tileGo = i => push(window._tiles[i][4]);
-const joinDecide = guard(async (id, ok) => { await api('joinDecide', { id, ok }); toast(ok ? 'Approved' : 'Declined'); home(); });
+async function approvalsPage() {
+  const h = await api('home'), l = h.joins || [];
+  view('Approvals', l.map(j => `<div class="card"><h3>${esc(j.name)}</h3><div class="sub">${esc(ROLE[j.role] || j.role)}${j.unit ? ' · ' + esc(j.unit) : ''}${j.post ? ' · ' + esc(j.post) : ''}</div><div class="sub">Phone: ${esc(j.phone)}</div>
+    <div class="two"><button class="btn sm" onclick="joinDecide(${j.id},true)">Approve</button><button class="btn sm red" onclick="joinDecide(${j.id},false)">Decline</button></div></div>`).join('') || '<div class="empty">Nobody is waiting for approval.</div>');
+}
+const joinDecide = guard(async (id, ok) => { await api('joinDecide', { id, ok }); toast(ok ? 'Approved' : 'Declined'); approvalsPage(); });
 
 /* ---------- visitors ---------- */
 let vScope = 'inside', vq = '';
