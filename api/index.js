@@ -198,6 +198,21 @@ const H = {
     }
     return r;
   },
+  // everybody registered in the guard's building (for helping with a forgotten username or password)
+  async registered(b) {
+    const c = await ctx(b); needGuard(c);
+    return q(`SELECT m.id mid, a.id aid, a.name, a.username, a.phone, a.email, m.role, m.unit, m.post FROM members m JOIN accounts a ON a.id=m.account_id
+      WHERE m.property_id=? AND m.role<>'admin' ORDER BY a.name`, [c.pid]);
+  },
+  async resetPw(b) {
+    const c = await ctx(b); needGuard(c);
+    if (S(b.password).length < 6) throw E('Password must have at least 6 characters');
+    const m = await one("SELECT account_id FROM members WHERE account_id=? AND property_id=? AND role<>'admin'", [b.aid, c.pid]);
+    if (!m) throw E('That person is not registered in this building', 403);
+    const { salt, pw } = mkPw(b.password);
+    await q('UPDATE accounts SET salt=?, pw=? WHERE id=?', [salt, pw, b.aid]);
+    return { ok: true };
+  },
   async joinDecide(b) {
     const c = await ctx(b); needGuard(c);
     const j = await one('SELECT * FROM joins WHERE id=? AND property_id=?', [b.id, c.pid]);

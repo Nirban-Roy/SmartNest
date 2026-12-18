@@ -139,7 +139,8 @@ function loginPage() {
   <label>Username</label><input id="lu" autocapitalize="off" autocorrect="off" placeholder="Enter your username">
   <label>Password</label><input id="lp" type="password" placeholder="Enter your password">
   <button class="btn" id="lg">Log in</button>
-  <button class="btn white" onclick="signupPage()">Create account</button>`;
+  <button class="btn white" onclick="signupPage()">Create account</button>
+  <p class="small" style="text-align:center;margin-top:18px">Forgot your username or password? Please visit the security desk (guard) of your building.</p>`;
   $('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lg').click(); };
   $('#lg').onclick = guard(async () => {
     $('#lg').disabled = true;
@@ -214,12 +215,33 @@ async function home() {
     { nav: true, right: `<button class="ib av" onclick="profilePage()">${esc(A.me.name[0].toUpperCase())}</button>` });
 }
 const tileGo = i => push(window._tiles[i][4]);
+let apTab = 'approve', regQ = '';
 async function approvalsPage() {
-  const h = await api('home'), l = h.joins || [];
-  view('Approvals', l.map(j => `<div class="card"><h3>${esc(j.name)}</h3><div class="sub">${esc(ROLE[j.role] || j.role)}${j.unit ? ' · ' + esc(j.unit) : ''}${j.post ? ' · ' + esc(j.post) : ''}</div><div class="sub">Phone: ${esc(j.phone)}</div>
-    <div class="two"><button class="btn sm" onclick="joinDecide(${j.id},true)">Approve</button><button class="btn sm red" onclick="joinDecide(${j.id},false)">Decline</button></div></div>`).join('') || '<div class="empty">Nobody is waiting for approval.</div>');
+  const tabs = `<div class="chips" style="margin:10px 0"><span class="chip ${apTab === 'approve' ? 'on' : ''}" onclick="apTab='approve';approvalsPage()">Approvals</span><span class="chip ${apTab === 'reg' ? 'on' : ''}" onclick="apTab='reg';approvalsPage()">Registered</span></div>`;
+  if (apTab === 'approve') {
+    const h = await api('home'), l = h.joins || [];
+    view('Approvals', tabs + (l.map(j => `<div class="card"><h3>${esc(j.name)}</h3><div class="sub">${esc(ROLE[j.role] || j.role)}${j.unit ? ' · ' + esc(j.unit) : ''}${j.post ? ' · ' + esc(j.post) : ''}</div><div class="sub">Phone: ${esc(j.phone)}</div>
+      <div class="two"><button class="btn sm" onclick="joinDecide(${j.id},true)">Approve</button><button class="btn sm red" onclick="joinDecide(${j.id},false)">Decline</button></div></div>`).join('') || '<div class="empty">Nobody is waiting for approval.</div>'));
+  } else {
+    window._reg = await api('registered');
+    view('Approvals', tabs + `<input placeholder="Search a name, or @username" value="${esc(regQ)}" oninput="regQ=this.value;drawReg()" id="regq"><div id="reglist" style="margin-top:12px"></div>`);
+    drawReg();
+  }
 }
-const joinDecide = guard(async (id, ok) => { await api('joinDecide', { id, ok }); toast(ok ? 'Approved' : 'Declined'); approvalsPage(); });
+// "rahul" or "baidya" searches names (first or last name); "@rah" searches usernames only
+function regMatch(p, q) {
+  q = q.trim().toLowerCase(); if (!q) return true;
+  if (q[0] === '@') return p.username.toLowerCase().startsWith(q.slice(1));
+  const words = p.name.toLowerCase().split(/\s+/);
+  return words.some(w => w.startsWith(q)) || p.name.toLowerCase().includes(q);
+}
+function drawReg() {
+  const l = (window._reg || []).filter(p => regMatch(p, regQ));
+  $('#reglist').innerHTML = l.map(p => `<div class="card"><h3>${esc(p.name)}</h3><div class="sub">Username: <b>${esc(p.username)}</b></div><div class="sub">${esc(ROLE[p.role] || p.role)}${p.unit ? ' · ' + esc(p.unit) : ''}${p.post ? ' · ' + esc(p.post) : ''}</div>
+    <div class="sub">${esc(p.phone || '')}${p.email ? ' · ' + esc(p.email) : ''}</div><button class="btn sm out" onclick="resetPw(${p.aid},'${esc(p.name).replace(/'/g, '')}')">Set a new password</button></div>`).join('') || '<div class="empty">Nobody found.</div>';
+}
+const resetPw = guard(async (aid, name) => { const pw = prompt('New password for ' + name + ' (at least 6 characters)', ''); if (!pw) return; await api('resetPw', { aid, password: pw }); toast('Password changed for ' + name); });
+const joinDecide = guard(async (id, ok) => { await api('joinDecide', { id, ok }); toast(ok ? 'Approved' : 'Declined'); apTab = 'approve'; approvalsPage(); });
 
 /* ---------- visitors ---------- */
 let vScope = 'inside', vq = '';
