@@ -58,6 +58,8 @@ details.card summary{cursor:pointer;font-weight:800;list-style:none}details.card
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const A = { t: localStorage.getItem('sn_t'), me: null, ms: [], m: null };
+// Android app only: hand the login to the app so it can ring alerts in the background
+function tellApp() { try { if (window.Native) Native.postMessage(JSON.stringify(A.t && A.m ? { t: A.t, mid: A.m.id } : {})); } catch (e) { } }
 let back = [], F = {}, FF = {}, cur = null;
 
 /* ---------- labels ---------- */
@@ -90,7 +92,7 @@ function view(title, html, opts = {}) {
 }
 function push(fn) { back.push(fn); fn(); }
 function goBack() { back.pop(); const f = back[back.length - 1]; f ? f() : home(); }
-function logout(silent) { localStorage.removeItem('sn_t'); A.t = null; A.me = A.m = null; back = []; if (!silent) toast('Logged out'); loginPage(); }
+function logout(silent) { localStorage.removeItem('sn_t'); A.t = null; A.me = A.m = null; back = []; tellApp(); if (!silent) toast('Logged out'); loginPage(); }
 const val = id => ($('#f_' + id) ? $('#f_' + id).value : '');
 const confirmBox = msg => confirm(msg);
 
@@ -194,6 +196,7 @@ async function signupPage(joining) {
 
 /* ---------- home ---------- */
 async function home() {
+  tellApp();
   if (A.me && A.me.is_super) return adminHome();
   back = [home];
   const h = await api('home').catch(e => { toast(e.message, true); return {}; });
@@ -373,7 +376,7 @@ function profilePage() {
     $('#app').insertAdjacentHTML('beforeend', (A.me.is_super ? '' : `<h2>My buildings</h2>${bl}<button class="btn out" onclick="push(()=>signupPage(true))">Join another building</button>`) + `<button class="btn red" onclick="logout()">Log out</button>`);
   });
 }
-const switchTo = id => { A.m = A.ms.find(x => x.id === id); localStorage.setItem('sn_m', id); back = []; home(); };
+const switchTo = id => { A.m = A.ms.find(x => x.id === id); localStorage.setItem('sn_m', id); back = []; tellApp(); home(); };
 
 /* ---------- SmartNest admin ---------- */
 async function adminHome() {
